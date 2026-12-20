@@ -5,6 +5,11 @@
   AI 联合开发：Gemini（Antigravity）、ChatGPT（Codex）
 ================================================================
 
+【项目主页与版本更新】
+  • 项目主页：https://github.com/Only-My-Railgun681/Limbus-Company-Skin-Mods
+  • 最新版本下载：https://github.com/Only-My-Railgun681/Limbus-Company-Skin-Mods/releases
+  • 问题反馈与建议：https://github.com/Only-My-Railgun681/Limbus-Company-Skin-Mods/issues
+
 【免责与版权声明】
   • 本 Mod 为免费分享作品，严禁任何形式的倒卖、付费搬运、商用或二次打包收费。
   • 转载请注明出处与联合署名（Only.My.Railgun × Gemini × ChatGPT）。
