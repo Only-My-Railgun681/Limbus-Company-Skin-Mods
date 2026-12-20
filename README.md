@@ -16,6 +16,7 @@
 | [`CertainSinclair-11018/`](./CertainSinclair-11018/) | 某个辛克莱（Certain Sinclair） | 醉手辛克莱（ID `11018`） | `v2.28` | [Release `CertainSinclair-v2.28`](../../releases/tag/CertainSinclair-v2.28) |
 
 ## 下载与校验
+> **重要提醒**：请**不要**点击右上角绿色 `Code → Download ZIP`（那是源码仓库，不含运行资源无法直接安装）！请前往右侧 **[Releases](../../releases/tag/CertainSinclair-v2.28)** 下载完整整合包 `CertainSinclair_BepInEx_v2.28.zip`。
 - 请前往右侧 **Releases** 下载对应模组的完整整合包（ZIP 内已自带前置 BepInEx 6 加载器、插件 DLL、缓存与语音资源）。
 - 本仓库仅收录说明文档、安装脚本、校验清单及已脱敏源码（已剥离开发机本地路径）。
 
