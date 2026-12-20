@@ -1,7 +1,7 @@
 {
   "processQuery": "mocked running/closed, installer unchanged",
-  "installer": "86FD9807CFDAC068DD4A87290F21DDB1F0BC536CE5268BB3C1CF1526F5E8055B",
-  "stage": "582BA9D73124595B41222009D93250902A48EE4BDEBCA4A2C273B879452F4A52",
+  "installer": "AD621E2DEE78857ED0B3E4B979DA3E980416F00BB78013DFD4ADB8705768E4FA",
+  "stage": "FB0ED531180BC7706ED660DDAB0BD68C82B79B1A04088A1E0B1C9178A19518E0",
   "passed": true,
   "restored": 2,
   "cases": [
@@ -99,6 +99,12 @@
       "fresh": false,
       "case": "incompatible loader blocked",
       "action": "install",
+      "exit": 1
+    },
+    {
+      "fresh": false,
+      "case": "disabled doorstop blocked",
+      "action": "check",
       "exit": 1
     },
     {

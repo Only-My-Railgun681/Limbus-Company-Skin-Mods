@@ -100,7 +100,7 @@ def publish():
             'Refusing to overwrite any previous package')
     source=staged()
     proof=load('sandbox.json')
-    require(proof['stage']==digest('stage.json') and proof['passed'] and len(proof['cases'])==22 and proof['installer']==digest(source/'CertainSinclair.ps1') and proof['restored']==2,'sandbox gate')
+    require(proof['stage']==digest('stage.json') and proof['passed'] and len(proof['cases'])==23 and proof['installer']==digest(source/'CertainSinclair.ps1') and proof['restored']==2,'sandbox gate')
     root=Path(tempfile.mkdtemp(prefix='final-',dir=HERE))
     for n in load('stage.json')['files']:
         put(source/n,root/n)

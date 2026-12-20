@@ -21,5 +21,5 @@
 - 本仓库仅收录说明文档、安装脚本、校验清单及已脱敏源码（已剥离开发机本地路径）。
 
 ### 某个辛克莱 · `v2.28`
-- 发行版附件：`CertainSinclair_BepInEx_v2.28.zip`（`90,749,797` 字节，约 `86.5` MB，354 文件，解压后目录名为 `某个辛克莱_BepInEx_v2.28`）
-- SHA256：`C13C26D3DCEC35EF879477ED9CE4AC7E582164725E537CE1FCA6D18F39B6442F`
+- 发行版附件：`CertainSinclair_BepInEx_v2.28.zip`（`90,753,494` 字节，约 `86.5` MB，354 文件，解压后目录名为 `某个辛克莱_BepInEx_v2.28`）
+- SHA256：`5F56CE3CCA17E17680855E2920BD3A8DAC01AE6115BCDFEE1C57D8E47889793F`

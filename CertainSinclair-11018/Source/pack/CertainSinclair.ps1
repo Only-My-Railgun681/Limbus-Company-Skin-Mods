@@ -56,13 +56,56 @@ function FindGame {
     }
     return (Read-Host '输入 Limbus Company 游戏目录').Trim('"')
 }
+function ResolveIniPath([string]$value){
+    $value=$value.Trim().Trim('"')
+    if(!$value){return $null}
+    if([IO.Path]::IsPathRooted($value)){
+        AssertSafePath $value
+        return $value
+    }
+    return (JoinSafe $root ($value -replace '/','\'))
+}
+function CheckDoorstopConfig {
+    $ini=JoinSafe $root 'doorstop_config.ini'
+    if(![IO.File]::Exists($ini)){throw '缺少 doorstop_config.ini，现有加载器无法启动。'}
+    $section=''
+    $general=@{}
+    $il2cpp=@{}
+    foreach($line in [IO.File]::ReadAllLines($ini,$utf8)){
+        $s=$line.Trim()
+        if(!$s -or $s.StartsWith('#') -or $s.StartsWith(';')){continue}
+        if($s -match '^\[([^\]]+)\]$'){$section=$Matches[1].Trim().ToLowerInvariant();continue}
+        $eq=$s.IndexOf('=')
+        if($eq -lt 1){continue}
+        $k=$s.Substring(0,$eq).Trim().ToLowerInvariant()
+        $v=$s.Substring($eq+1).Trim()
+        if($section -eq 'general'){$general[$k]=$v}
+        elseif($section -eq 'il2cpp'){$il2cpp[$k]=$v}
+    }
+    $enabled=$general['enabled']
+    if(!$enabled -or $enabled.Trim().ToLowerInvariant() -ne 'true'){
+        throw '现有加载器未启用（doorstop_config.ini 中 [General] enabled 不是 true），模组不会加载。'
+    }
+    $targetAsm=$general['target_assembly']
+    $targetPath=ResolveIniPath $targetAsm
+    if(!$targetPath -or ![IO.File]::Exists($targetPath)){
+        throw 'doorstop_config.ini 中的 target_assembly 无效或文件缺失，现有加载器无法启动。'
+    }
+    if($il2cpp.ContainsKey('coreclr_path') -and $il2cpp['coreclr_path'].Trim()){
+        $clrPath=ResolveIniPath $il2cpp['coreclr_path']
+        if(!$clrPath -or ![IO.File]::Exists($clrPath)){
+            throw 'doorstop_config.ini 中的 coreclr_path 缺失，现有加载器无法启动。'
+        }
+    }
+}
 function CheckRuntime {
     $entry=JoinSafe $root 'winhttp.dll'
     if(Test-Path -LiteralPath $entry){
         foreach($item in $runtime){
             if($item.critical){CheckFile (JoinSafe $root $item.rel) $item.hash}
         }
-        Write-Host '已核对现有加载器关键组件，完整保留加载器与配置。'
+        CheckDoorstopConfig
+        Write-Host '已核对现有加载器关键组件与启用状态，完整保留加载器与配置。'
         return $false
     }
     foreach($name in 'BepInEx','dotnet','.doorstop_version','doorstop_config.ini','MelonLoader','Bari10414.Backup\installed.json','FutureSinclair.Backup\installed.json'){
@@ -128,7 +171,11 @@ function CheckState {
     }
     foreach($item in $manifest.plugins){
         $path=JoinSafe $plug $item.file
-        if($installed){CheckFile $path $item.hash}
+        if($installed){
+            if($Action -eq 'uninstall' -and $item.file -ceq 'Voice\mapping.json' -and [IO.File]::Exists($path)){
+                AssertSafePath $path
+            }else{CheckFile $path $item.hash}
+        }
         elseif(Test-Path -LiteralPath $path){throw "插件文件已存在 $path"}
         if($Action -ne 'uninstall'){CheckFile (JoinSafe $data $item.file) $item.hash}
     }
@@ -287,6 +334,18 @@ function UninstallPackage {
     foreach($item in $manifest.plugins){
         $src=JoinSafe $plug $item.file
         $dst=JoinSafe $stage "retired\$($item.file)"
+        if($item.file -ceq 'Voice\mapping.json' -and (Get-FileHash -LiteralPath $src -Algorithm SHA256).Hash -ne $item.hash){
+            AssertSafePath $src
+            $userStage=JoinSafe $stage "mapping.user-$tx.json"
+            $userBak=JoinSafe $backup "mapping.user-$tx.json"
+            [IO.File]::Copy($src,$userStage,$false)
+            [void]$temps.Add($userStage)
+            PublishEntry $userStage $userBak
+            $script:savedMapping=$userBak
+            PublishEntry $src $dst
+            [void]$temps.Add($dst)
+            continue
+        }
         CheckFile $src $item.hash
         PublishEntry $src $dst
         [void]$temps.Add($dst)
@@ -307,6 +366,7 @@ try{
     if(![IO.File]::Exists((JoinSafe $root 'LimbusCompany.exe'))){throw '无法定位 LimbusCompany.exe。'}
     $loader=JoinSafe $PSScriptRoot '前置'
     $data=JoinSafe $PSScriptRoot 'data'
+    if(![IO.File]::Exists((JoinSafe $PSScriptRoot 'changes.json'))){throw '缺少 changes.json：您下载的可能是 GitHub 源码仓库，请前往 Releases 下载完整整合包。'}
     $manifest=ReadPinned (JoinSafe $PSScriptRoot 'changes.json') $manifestHash
     if($manifest.version -ne '2.28' -or @($manifest.assets).Count -ne 2 -or @($manifest.plugins).Count -ne 60){
         throw 'v2.28 文件清单不完整。'
@@ -354,6 +414,7 @@ try{
     $journal=New-Object Collections.ArrayList
     $swaps=New-Object Collections.ArrayList
     $createdDirs=New-Object Collections.ArrayList
+    $savedMapping=$null
     $clean=$true
     try{
         ClosedGame
@@ -373,6 +434,7 @@ try{
     else{
         foreach($rel in 'Voice\wav','Voice','Art'){CleanEmpty (JoinSafe $plug $rel)}
         CleanEmpty $plug
+        if($savedMapping){Write-Host "已自动备份自定义语音配置到 $savedMapping"}
         Write-Host "卸载完成。两份缓存已还原，共享加载器和备份已保留 $backup"
     }
     exit 0

@@ -19,8 +19,8 @@
 | 项目 | 信息 |
 | --- | --- |
 | 附件文件名 | `CertainSinclair_BepInEx_v2.28.zip`（解压后目录名为 `某个辛克莱_BepInEx_v2.28`） |
-| 大小 | `90,749,797` 字节（约 `86.5` MB，354 个文件，含 `Source/` 55 个文件） |
-| SHA256 | `C13C26D3DCEC35EF879477ED9CE4AC7E582164725E537CE1FCA6D18F39B6442F` |
+| 大小 | `90,753,494` 字节（约 `86.5` MB，354 个文件，含 `Source/` 55 个文件） |
+| SHA256 | `5F56CE3CCA17E17680855E2920BD3A8DAC01AE6115BCDFEE1C57D8E47889793F` |
 
 > 说明：公开版压缩包与本目录中的 `Source/common.py`、`Source/tests.py` 已剥离开发机本地路径（改为可选环境变量 `CS_EXT_MAPPING` / `CS_EVADE_PREVIEW_DIR`），`Release.sha256` 已按公开版内容重算；`Source/audit.json`、`tests.json`、`build.json` 为脱敏前离线构建回执，保留原样以供对照，运行时插件 DLL 与 `changes.json` 未做任何改动。
 

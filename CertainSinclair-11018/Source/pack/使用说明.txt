@@ -50,7 +50,8 @@
   • 多 Mod 共存：可与同架构 BepInEx 6 角色外观 Mod（如 Bari10414、PurpleTear10415 等）
     共用同一套加载器，互不覆盖。
   • 修改过语音配置怎么卸载：若自行改过 BepInEx\plugins\CertainSinclair\Voice\mapping.json，
-    请先备份个人文件，再用本包 data\Voice\mapping.json 还原后再双击“卸载.cmd”。
+    直接双击“卸载.cmd”即可——卸载器会自动将您的自定义配置备份至
+    CertainSinclair.Backup\<随机编号>\mapping.user-*.json，无需手动还原。
   • 如何开关控制台黑框：随时可编辑游戏目录 BepInEx\config\BepInEx.cfg 中
     [Logging.Console] 下的 Enabled（true 开启 / false 关闭）；运行日志始终记录在
     BepInEx\LogOutput.log。

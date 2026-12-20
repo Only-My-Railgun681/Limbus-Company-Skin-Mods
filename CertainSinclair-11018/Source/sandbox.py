@@ -63,7 +63,9 @@ exit $LASTEXITCODE
             originals.append((dst,origin))
         if not fresh:
             shutil.copytree(package/'前置',game,dirs_exist_ok=True)
-            (game/'doorstop_config.ini').write_bytes(b'custom settings\r\n')
+            (game/'doorstop_config.ini').write_bytes(
+                b'[General]\r\nenabled = true\r\ntarget_assembly = BepInEx\\core\\BepInEx.Unity.IL2CPP.dll\r\n'
+                b'[Il2Cpp]\r\ncoreclr_path = dotnet\\coreclr.dll\r\n# custom settings\r\n')
             config=game/'BepInEx/config/BepInEx.cfg'
             config.parent.mkdir(parents=True)
             config.write_bytes(b'[untouched]\r\n')
@@ -116,6 +118,11 @@ exit $LASTEXITCODE
             loader.write_bytes(b'different')
             call('install','incompatible loader blocked',False,True)
             loader.write_bytes(original)
+            ds=game/'doorstop_config.ini'
+            ds_orig=ds.read_bytes()
+            ds.write_bytes(ds_orig.replace(b'enabled = true',b'enabled = false'))
+            call('check','disabled doorstop blocked',False,True)
+            ds.write_bytes(ds_orig)
         else:
             broken=game/'BepInEx'
             broken.mkdir()
@@ -149,15 +156,22 @@ exit $LASTEXITCODE
         call('install','idempotent install',readonly=True)
         foreign=own/'Voice/user-note.txt'
         foreign.write_bytes(b'keep')
+        custom_mapping=None
         if not fresh:
-            modified=own/'Voice/mapping.json'
+            modified=own/'Voice/manifest.json'
             original=modified.read_bytes()
             modified.write_bytes(original+b' ')
             call('uninstall','modified file retained',False,True)
             modified.write_bytes(original)
+            user_map=own/'Voice/mapping.json'
+            custom_mapping=user_map.read_bytes()+b' '
+            user_map.write_bytes(custom_mapping)
         call('uninstall','uninstall')
         require(not marker.exists() and tree(own)=={'Voice/user-note.txt':digest(foreign)} and
                 foreign.read_bytes()==b'keep' and shared()==wanted,'selective removal')
+        if not fresh:
+            saved=list(backup.glob('mapping.user-*.json'))
+            require(len(saved)==1 and saved[0].read_bytes()==custom_mapping,'custom mapping backup')
         for dst,origin in originals:
             require(dst.read_bytes()==origin.read_bytes(),'byte restore '+str(dst))
         require(len(tree(cache))==2,'no temporary cache files')
@@ -167,7 +181,7 @@ exit $LASTEXITCODE
     exercise(True)
     exercise(False)
     require(digest('stage.json')==stagehash and staged()==package,'installer changed source package')
-    require(len(results)==22,'sandbox coverage')
+    require(len(results)==23,'sandbox coverage')
     save('sandbox.json',dict(processQuery='mocked running/closed, installer unchanged',installer=digest(package/'CertainSinclair.ps1'),stage=stagehash,passed=True,restored=2,cases=results,
          scope='Windows PowerShell 5.1, disposable cache and game roots only, two original assets per run'))
     print('PASS',len(results),'checks, sandbox preserved at',work)
