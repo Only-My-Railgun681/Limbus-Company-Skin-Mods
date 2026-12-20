@@ -1,0 +1,8 @@
+*.zip
+*.data
+*.dll
+__pycache__/
+tmp/
+lab-*/
+stage-*/
+final-*/

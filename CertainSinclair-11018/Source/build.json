@@ -1,0 +1,148 @@
+{
+  "cardsBytes": {
+    "previous": 59904,
+    "current": 20992
+  },
+  "version": "2.28",
+  "tests": "6FBAF03A80A698E3E38BC305548E46C9390614E7C4409A9C6405E43C4D9D260F",
+  "dlls": {
+    "coin/CoinShowcase.dll": "A62F549D529C83DEF4C1A1426BDEC0E366016AAE9979939C9B167E2D73197801",
+    "shin/StarNative.dll": "F8BE0C9D755F1C9A7B961BE9202E27D54E4A9CE5993619251B7A20B841574B9D",
+    "shin/StarHud.dll": "E72AA283BED9862E38D7EA82120133CDDA3F0D28E490972D8299DF248DD8C6B5",
+    "ui/CertainSinclairText.dll": "0BCD68E5E13792B7D6BAE850C2BC638CCDE66D37621C0812DA514ABE7E1259E1",
+    "ui/CertainSinclairSkillFrames.dll": "577AFD4F244FE606B68294F85C93A8640871280F6811E1D34D6AB7AB7E427F3D",
+    "ui/CertainSinclairCards.dll": "4837F7B9185E52AF8D85EC1AAC1018D90F0CA94B0B639A85BD7CFB6A6B7F93AB",
+    "voice/CertainSinclairVoice.dll": "C642A68802522B64D6C6E3526FDF4E6E1850A1341FCF4CA0741C075170F6D0BE"
+  },
+  "ui": [
+    {
+      "assembly": "CertainSinclairText",
+      "version": "2.28.0.0",
+      "id": "local.certainsinclair.text.11018",
+      "patchSites": 1,
+      "cutReady": 0
+    },
+    {
+      "assembly": "CertainSinclairSkillFrames",
+      "version": "2.28.0.0",
+      "id": "local.certainsinclair.frames.11018",
+      "patchSites": 5,
+      "cutReady": 0
+    },
+    {
+      "assembly": "CertainSinclairCards",
+      "version": "2.28.0.0",
+      "id": "local.certainsinclair.cards.11018",
+      "patchSites": 3,
+      "cutReady": 1
+    }
+  ],
+  "voice": {
+    "version": "2.28.0.0",
+    "harmonyId": "local.certainsinclair.voice.11018",
+    "constructors": 1,
+    "methods": 307,
+    "forbiddenLiterals": 0,
+    "stringResultRefs": 0,
+    "unsafeUI": 0,
+    "unsafeTMP": 0,
+    "lobbyUiAccesses": 0,
+    "captionImages": 0,
+    "voiceGeneratorEarly": 0,
+    "voiceGeneratorDeferred": 22,
+    "callbackParameters": 70,
+    "structBindings": 0,
+    "volumeReads": 1
+  },
+  "plugins": [
+    {
+      "file": "coin/CoinShowcase.dll",
+      "id": "local.certainsinclair.showcase.11018",
+      "pluginVersion": "2.28",
+      "assembly": "2.28.0.0",
+      "instructions": 15797,
+      "unsafeHooks": 0,
+      "structBindings": 0,
+      "stringResultRefs": 0,
+      "forbiddenLiterals": 0
+    },
+    {
+      "file": "shin/StarNative.dll",
+      "id": "local.certainsinclair.star.native.211",
+      "pluginVersion": "2.28",
+      "assembly": "2.28.0.0",
+      "instructions": 5714,
+      "unsafeHooks": 0,
+      "structBindings": 0,
+      "stringResultRefs": 0,
+      "forbiddenLiterals": 0
+    },
+    {
+      "file": "shin/StarHud.dll",
+      "id": "local.certainsinclair.starhud.1101806",
+      "pluginVersion": "2.28",
+      "assembly": "2.28.0.0",
+      "instructions": 1649,
+      "unsafeHooks": 0,
+      "structBindings": 0,
+      "stringResultRefs": 0,
+      "forbiddenLiterals": 0
+    },
+    {
+      "file": "ui/CertainSinclairText.dll",
+      "id": "local.certainsinclair.text.11018",
+      "pluginVersion": "2.28",
+      "assembly": "2.28.0.0",
+      "instructions": 10848,
+      "unsafeHooks": 0,
+      "structBindings": 0,
+      "stringResultRefs": 0,
+      "forbiddenLiterals": 0
+    },
+    {
+      "file": "ui/CertainSinclairSkillFrames.dll",
+      "id": "local.certainsinclair.frames.11018",
+      "pluginVersion": "2.28",
+      "assembly": "2.28.0.0",
+      "instructions": 25026,
+      "unsafeHooks": 0,
+      "structBindings": 0,
+      "stringResultRefs": 0,
+      "forbiddenLiterals": 0
+    },
+    {
+      "file": "ui/CertainSinclairCards.dll",
+      "id": "local.certainsinclair.cards.11018",
+      "pluginVersion": "2.28",
+      "assembly": "2.28.0.0",
+      "instructions": 1885,
+      "unsafeHooks": 0,
+      "structBindings": 0,
+      "stringResultRefs": 0,
+      "forbiddenLiterals": 0
+    },
+    {
+      "file": "voice/CertainSinclairVoice.dll",
+      "id": "local.certainsinclair.voice.11018",
+      "pluginVersion": "2.28",
+      "assembly": "2.28.0.0",
+      "instructions": 10384,
+      "unsafeHooks": 0,
+      "structBindings": 0,
+      "stringResultRefs": 0,
+      "forbiddenLiterals": 0
+    }
+  ],
+  "compiled": [
+    "coin/CoinShowcase",
+    "ui/CertainSinclairText",
+    "ui/CertainSinclairSkillFrames",
+    "ui/CertainSinclairCards",
+    "voice/CertainSinclairVoice",
+    "shin/StarNative",
+    "shin/StarHud"
+  ],
+  "preserved": [],
+  "errors": 0,
+  "warnings": 0
+}

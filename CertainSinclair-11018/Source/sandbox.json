@@ -1,0 +1,142 @@
+{
+  "processQuery": "mocked running/closed, installer unchanged",
+  "installer": "86FD9807CFDAC068DD4A87290F21DDB1F0BC536CE5268BB3C1CF1526F5E8055B",
+  "stage": "582BA9D73124595B41222009D93250902A48EE4BDEBCA4A2C273B879452F4A52",
+  "passed": true,
+  "restored": 2,
+  "cases": [
+    {
+      "fresh": true,
+      "case": "running process denied",
+      "action": "install",
+      "exit": 1
+    },
+    {
+      "fresh": true,
+      "case": "preflight",
+      "action": "check",
+      "exit": 0
+    },
+    {
+      "fresh": true,
+      "case": "partial loader blocked",
+      "action": "install",
+      "exit": 1
+    },
+    {
+      "fresh": true,
+      "case": "second cache locked, full rollback",
+      "action": "install",
+      "exit": 1
+    },
+    {
+      "fresh": true,
+      "case": "install",
+      "action": "install",
+      "exit": 0
+    },
+    {
+      "fresh": true,
+      "case": "installed state",
+      "action": "check",
+      "exit": 0
+    },
+    {
+      "fresh": true,
+      "case": "idempotent install",
+      "action": "install",
+      "exit": 0
+    },
+    {
+      "fresh": true,
+      "case": "uninstall",
+      "action": "uninstall",
+      "exit": 0
+    },
+    {
+      "fresh": true,
+      "case": "post-uninstall retained loader",
+      "action": "check",
+      "exit": 0
+    },
+    {
+      "fresh": false,
+      "case": "running process denied",
+      "action": "install",
+      "exit": 1
+    },
+    {
+      "fresh": false,
+      "case": "preflight",
+      "action": "check",
+      "exit": 0
+    },
+    {
+      "fresh": false,
+      "case": "legacy split blocked",
+      "action": "install",
+      "exit": 1
+    },
+    {
+      "fresh": false,
+      "case": "renamed duplicate assembly blocked",
+      "action": "check",
+      "exit": 1
+    },
+    {
+      "fresh": false,
+      "case": "legacy FutureSinclair folder blocked",
+      "action": "check",
+      "exit": 1
+    },
+    {
+      "fresh": false,
+      "case": "legacy FutureSinclair GUID blocked",
+      "action": "check",
+      "exit": 1
+    },
+    {
+      "fresh": false,
+      "case": "incompatible loader blocked",
+      "action": "install",
+      "exit": 1
+    },
+    {
+      "fresh": false,
+      "case": "install",
+      "action": "install",
+      "exit": 0
+    },
+    {
+      "fresh": false,
+      "case": "installed state",
+      "action": "check",
+      "exit": 0
+    },
+    {
+      "fresh": false,
+      "case": "idempotent install",
+      "action": "install",
+      "exit": 0
+    },
+    {
+      "fresh": false,
+      "case": "modified file retained",
+      "action": "uninstall",
+      "exit": 1
+    },
+    {
+      "fresh": false,
+      "case": "uninstall",
+      "action": "uninstall",
+      "exit": 0
+    },
+    {
+      "fresh": false,
+      "case": "post-uninstall retained loader",
+      "action": "check",
+      "exit": 0
+    }
+  ],
+  "scope": "Windows PowerShell 5.1, disposable cache and game roots only, two original assets per run"
+}
