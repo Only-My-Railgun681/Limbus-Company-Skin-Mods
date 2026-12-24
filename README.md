@@ -14,6 +14,16 @@
 - 最新版本下载：https://github.com/Only-My-Railgun681/Limbus-Company-Skin-Mods/releases
 - 问题反馈与建议：https://github.com/Only-My-Railgun681/Limbus-Company-Skin-Mods/issues
 
+## [v2.28.1 过场修复 · 预发布](https://github.com/Only-My-Railgun681/Limbus-Company-Skin-Mods/releases/tag/CertainSinclair-v2.28.1)
+
+「真-真镇终斩」或「醉睡浪浪·星」借用 9-43 过场后，部分关卡的敌方转阶段可能错播学徒与大师。现在优先保留关卡已选的过场，遇到占用时改用普通战斗演出。技能结束、打断和启动失败时会清理自己临时选中的场景。仅更新 `CoinShowcase.dll`，其余 6 个插件及资源不变。
+
+**兼容性提醒**　仅供能正常加载 BepInEx 的环境测试。12 月 24 日游戏更新后，本机隔离启动未生成 BepInEx 日志，尚未完成应龙实战复测。本次未更换加载器。
+
+- 在 [预发布附件](https://github.com/Only-My-Railgun681/Limbus-Company-Skin-Mods/releases/tag/CertainSinclair-v2.28.1) 下载 `CertainSinclair_BepInEx_v2.28.1.zip`（90,683,482 字节，355 个文件），解压后为 `某个辛克莱_BepInEx_v2.28.1`。
+- SHA-256 为 `FDC65C758572202822631C1008426EF0E5B1544CD08C6193BDAB8D0FC0272A03`。
+- 用 LMM 安装的玩家请退出游戏，用新 ZIP 原位更新并部署。用脚本安装的玩家请先用**旧包**的 `卸载.cmd` 卸载，再用新包安装。不要直接覆盖 DLL，旧版卸载程序会校验文件。旧版校验失败时请保留备份，停止操作。
+
 ## 模组列表
 
 | 目录 | 模组名称 | 替换目标 | 当前版本 | 发行版下载 |

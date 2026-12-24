@@ -1,4 +1,4 @@
-# 某个辛克莱 · Certain Sinclair (11018) — BepInEx v2.28
+# 某个辛克莱 · Certain Sinclair (11018) — BepInEx v2.28.1（预发布）
 
 > **联合创作｜Only.My.Railgun × Gemini × ChatGPT**  
 > - 主创与美术指导：`Only.My.Railgun`  
@@ -18,16 +18,21 @@
 - 本包不修改任何战斗数值、技能机制或联机数据。
 - 实际游玩表现受游戏版本更新影响，请以实机体验为准。
 
-## 下载完整整合包
-请前往 GitHub **Releases** 下载 **`CertainSinclair-v2.28`** 发行版附件：
+## [v2.28.1 过场修复 · 预发布](https://github.com/Only-My-Railgun681/Limbus-Company-Skin-Mods/releases/tag/CertainSinclair-v2.28.1)
 
-| 项目 | 信息 |
-| --- | --- |
-| 附件文件名 | `CertainSinclair_BepInEx_v2.28.zip`（解压后目录名为 `某个辛克莱_BepInEx_v2.28`） |
-| 大小 | `90,753,730` 字节（约 `86.5` MB，354 个文件，含 `Source/` 55 个文件） |
-| SHA256 | `88C0DA71777CC73704DD6E9F4CC1AD6E6A0DEEB286183D391A02A655E24B8C7C` |
+「真-真镇终斩」或「醉睡浪浪·星」借用 9-43 过场后，部分关卡的敌方转阶段可能错播学徒与大师。现在优先保留关卡已选的过场，遇到占用时改用普通战斗演出。技能结束、打断和启动失败时会清理自己临时选中的场景。仅更新 `CoinShowcase.dll`，其余 6 个插件及资源不变。
 
-> 说明：公开版压缩包与本目录中的 `Source/common.py`、`Source/tests.py` 已剥离开发机本地路径（改为可选环境变量 `CS_EXT_MAPPING` / `CS_EVADE_PREVIEW_DIR`），`Release.sha256` 已按公开版内容重算；`Source/audit.json`、`tests.json`、`build.json` 为脱敏前离线构建回执，保留原样以供对照，运行时插件 DLL 与 `changes.json` 未做任何改动。
+**兼容性提醒**　仅供能正常加载 BepInEx 的环境测试。12 月 24 日游戏更新后，本机隔离启动未生成 BepInEx 日志，尚未完成应龙实战复测。本次未更换加载器。
+
+- 在 [预发布附件](https://github.com/Only-My-Railgun681/Limbus-Company-Skin-Mods/releases/tag/CertainSinclair-v2.28.1) 下载 `CertainSinclair_BepInEx_v2.28.1.zip`（90,683,482 字节，355 个文件），解压后为 `某个辛克莱_BepInEx_v2.28.1`。
+- SHA-256 为 `FDC65C758572202822631C1008426EF0E5B1544CD08C6193BDAB8D0FC0272A03`。
+- 用 LMM 安装的玩家请退出游戏，用新 ZIP 原位更新并部署。用脚本安装的玩家请先用**旧包**的 `卸载.cmd` 卸载，再用新包安装。不要直接覆盖 DLL，旧版卸载程序会校验文件。旧版校验失败时请保留备份，停止操作。
+
+### 验证范围
+
+原版 v2.28 在新增的 4 组离线回归中均能复现异常。v2.28.1 通过 38 组演出测试，覆盖关卡连续两次转阶段、技能取消、选片异常和播放权中途转移。编译使用 v2.28 所用的互操作程序集。启动日志中应看到 `v2.28.1 ready | stage cutscene guard`。若没有新的 BepInEx 日志，请先确认加载器已启动。
+
+可用 PowerShell 7（设置 `FS_PWSH`）、Python 3 和 .NET 6 运行 `python Source/coin/hotfix.py <原版v2.28解压目录> <BepInEx/interop目录> <独立输出目录>`，校验原始源码、检查 Harmony 声明并构建单个演出插件。`Source` 中整套构建脚本及旧版 JSON 回执保留作 v2.28 历史参考。若需旧版整合包，请查看 [v2.28](https://github.com/Only-My-Railgun681/Limbus-Company-Skin-Mods/releases/tag/CertainSinclair-v2.28)。
 
 ## 包含内容
 1. **立绘与卡面**：完整替换「某个辛克莱」常态与 3 破立绘（全图、详情、头像、支援图及三技能切入适配），3 破立绘保持原版等比缩放。
@@ -53,6 +58,6 @@
 
 ## 兼容性与常见问题
 - **多 Mod 共存**：可与同架构 BepInEx 6 角色外观 Mod（如 `Bari10414`、`PurpleTear10415` 等）共用同一套加载器，互不覆盖。
-- **修改过语音配置怎么卸载**：若自行改过 `BepInEx\plugins\CertainSinclair\Voice\mapping.json`，请先备份个人文件，再用整合包 `data\Voice\mapping.json` 还原后再双击 `卸载.cmd`。
+- **自定义语音配置**　卸载前可先自行备份。脚本卸载会另存修改过的 `Voice/mapping.json`。
 - **如何开关控制台黑框**：编辑游戏目录 `BepInEx\config\BepInEx.cfg` 中 `[Logging.Console]` 下的 `Enabled`（`true` 开启 / `false` 关闭）；运行日志始终记录在 `BepInEx\LogOutput.log`。
 - **游戏大版本更新后**：若缓存变动导致检查不通过，请先停止安装/卸载，切勿删除备份目录或强行覆盖。

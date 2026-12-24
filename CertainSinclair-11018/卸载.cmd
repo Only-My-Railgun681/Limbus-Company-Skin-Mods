@@ -5,8 +5,8 @@ chcp 65001 >nul
 echo.
 echo ================================================================
 echo  [提示] 您下载的是 GitHub 源码仓库，不包含完整整合包资源！
-echo  请前往 GitHub Releases 下载完整整合包（CertainSinclair_BepInEx_v2.28.zip）：
-echo  https://github.com/Only-My-Railgun681/Limbus-Company-Skin-Mods/releases/tag/CertainSinclair-v2.28
+echo  请前往 GitHub Releases 下载完整整合包（CertainSinclair_BepInEx_v2.28.1.zip）：
+echo  https://github.com/Only-My-Railgun681/Limbus-Company-Skin-Mods/releases/tag/CertainSinclair-v2.28.1
 echo ================================================================
 echo.
 pause

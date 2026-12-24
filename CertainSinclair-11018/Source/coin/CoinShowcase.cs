@@ -1,4 +1,4 @@
-// Certain Sinclair 11018, optional v2.28 appearance module.
+// Certain Sinclair 11018, optional v2.28.1 appearance module.
 // Select one complete S7 timeline and match the ring count on the actor's visual component.
 // No shared asset edits. Both presentation fields are restored after the skill ends.
 // No game RNG, model writes, hit callbacks, file I/O, networking, or combat model changes.
@@ -22,8 +22,8 @@ using UnityEngine.Timeline;
 using BepInEx;
 using BepInEx.Unity.IL2CPP;
 using HarmonyLib;
-[assembly: System.Reflection.AssemblyVersion("2.28.0.0")]
-[assembly: System.Reflection.AssemblyFileVersion("2.28.0.0")]
+[assembly: System.Reflection.AssemblyVersion("2.28.1.0")]
+[assembly: System.Reflection.AssemblyFileVersion("2.28.1.0")]
 #endif
 
 namespace CertainSinclair
@@ -40,7 +40,15 @@ namespace CertainSinclair
         internal static bool IsSpent=>spent;
         // UI callers must never start or wait on an Addressables operation.
         // Unknown, checking and preloading all keep the first-cast preview.
-        internal static bool CanPreview=>!unavailable;
+        internal static bool CanPreview
+        {
+            get{
+                if(unavailable)return false;
+                // Never look up a manager or request assets from the UI.
+                try{return manager==null||Selection.Available(manager);}
+                catch{return false;}
+            }
+        }
         static AsyncOperationHandle<long> cache;
         static double warmAfter;
         static readonly HashSet<int> otherActors=new HashSet<int>();
@@ -147,7 +155,7 @@ namespace CertainSinclair
                     return;
                 }
                 var m=Manager();
-                if(m!=null&&!m.GetIsProducing()&&m.PreloadProduceObj(Scene)){
+                if(Selection.Available(m)&&m.PreloadProduceObj(Scene)){
                     preloaded=true;Log("local scene ready");
                 }
             }catch(Exception e){if(!noted){Warn("preload: "+e.Message);noted=true;}}
@@ -702,10 +710,74 @@ namespace CertainSinclair
                 return true;
             }
         }
+        // An idle producer can still have a boss transition selected. Never
+        // replace a foreign selection, even between two segments of a story.
+        sealed class Selection
+        {
+            readonly BattleProduceManager m;
+            readonly string path;
+            readonly ProduceBase previous;
+            readonly bool wasSet,mainCam;
+            readonly ulong playback,presentation;
+            ProduceBase source;
+            bool entered,released;
+
+            internal static bool Available(BattleProduceManager m)
+            {
+                if(m==null||!m.isActiveAndEnabled||m.GetIsProducing()||m.isProducing||
+                   m.IsPresentationActive||m._storyProduceBase!=null)return false;
+                var script=m._curProduceBase;
+                if(ReferenceEquals(script,null))
+                    return !m.isSetProduce&&string.IsNullOrEmpty(m._curObjPath)&&
+                           string.IsNullOrEmpty(m.CurrentProduceId)&&m.GetProduceScript()==null;
+                return script!=null&&m.IsCurrentProduce(Scene)&&m.GetProduceScript()==script;
+            }
+            internal Selection(BattleProduceManager m)
+            {
+                this.m=m;
+                path=m._curObjPath;previous=m._curProduceBase;
+                wasSet=m.isSetProduce;mainCam=m.isMainCam;
+                playback=m.PlaybackVersion;presentation=m.PresentationVersion;
+            }
+            internal bool SameSession()=>m!=null&&m.PlaybackVersion==playback&&
+                m.PresentationVersion==presentation&&!m.IsPresentationActive&&m._storyProduceBase==null;
+            internal bool Enter(bool select)
+            {
+                // Recheck after preload and camera callbacks, before the first write.
+                if(!Available(m)||!SameSession()||m._curProduceBase!=previous||m._curObjPath!=path)return false;
+                if(ReferenceEquals(previous,null)&&!select)return false;
+                entered=true;
+                try{
+                    if(ReferenceEquals(previous,null))m.SetProduceObj(Scene,false,false);
+                }finally{source=m._curProduceBase;}
+                return SameSession()&&source!=null&&m.IsCurrentProduce(Scene)&&
+                       m.GetProduceScript()==source&&!m.GetIsProducing()&&!m.isProducing;
+            }
+            internal void Release()
+            {
+                if(!entered||released)return;
+                released=true;
+                // Never undo another owner's selection, even a new play of 9-43.
+                if(!SameSession()||m.isProducing||m.GetIsProducing()||m._curProduceBase!=source)return;
+                // SetProduceObj can fault after publishing the ID but before
+                // acquiring a director. IsCurrentProduce may still be false.
+                if(m._curObjPath!=Scene&&!m.IsCurrentProduce(Scene))return;
+                if(!ReferenceEquals(previous,null)&&previous!=source)return;
+                // EndProduce stops playback only. Return the exact empty selection
+                // (including null vs empty path) without releasing any cached objects.
+                m.isSetProduce=wasSet;
+                m.isMainCam=mainCam;
+                if(ReferenceEquals(previous,null)){
+                    m._curProduceBase=null;
+                    m._curObjPath=path;
+                }
+            }
+        }
         internal static void StarStart(CharacterAppearance actor,int index)
         {
             if(actor==null||closing||current!=null||index>0)return;
             Run r=null;
+            Selection selection=null;
             try{
                 var unit=actor.GetView();if(unit==null||unit.Appearance!=actor)return;
                 if(!Battle225.Normal || !Battle225.Original(actor,unit))return;
@@ -716,17 +788,17 @@ namespace CertainSinclair
                 if(!b.Read(actor)){NoteStar("legacy timelines retained: no carrier bank");return;}
                 if(!Cached()){NoteStar("not cached, legacy S8");return;}
                 var m=Manager();
-                if(m==null||!m.isActiveAndEnabled||m.GetIsProducing()||!m.PreloadProduceObj(Scene)){
+                if(!Selection.Available(m)||!m.PreloadProduceObj(Scene)){
                     NoteStar("scene busy or unavailable, legacy S8");return;
                 }
                 var native=BeforeSelection();
-                m.SetProduceObj(Scene,false,false);
-                if(!m.IsCurrentProduce(Scene))return;
+                selection=new Selection(m);
+                if(!selection.Enter(true))return;
                 var src=m.GetProduceScript();
                 if(src==null||!src.HasTimelineIndex(1))return;
                 var d=src.GetDirector();
                 if(d==null||d.playableAsset==null||!d.playableAsset.name.StartsWith("ProduceObject_a1c9p3_r1",StringComparison.Ordinal))return;
-                r=new Run{play=native,actor=actor,viewer=v,mgr=m,src=src,dir=d,star=b,last=Time.unscaledTimeAsDouble};
+                r=new Run{selection=selection,play=native,actor=actor,viewer=v,mgr=m,src=src,dir=d,star=b,last=Time.unscaledTimeAsDouble};
                 current=r;
                 r.Stage();
                 r.play.Play(r,1);
@@ -735,6 +807,8 @@ namespace CertainSinclair
             }catch(Exception ex){
                 if(r!=null&&current==r)Finish("start rejected");
                 WarnStar("legacy S8: "+ex.Message);
+            }finally{
+                if(selection!=null&&r==null)Attempt("S8 selection rollback",selection.Release);
             }
         }
         // The ring and motion callbacks share this readiness gate. A local scene
@@ -756,9 +830,9 @@ namespace CertainSinclair
                 bool local=Cached();
                 if(!CanPreview)return null;
                 m=Manager();
-                bool idle=m!=null&&m.isActiveAndEnabled&&!m.GetIsProducing();
+                bool idle=Selection.Available(m);
                 select=idle&&local&&m.PreloadProduceObj(Scene);
-                if(!idle||(!select&&(!m.IsCurrentProduce(Scene)||m.GetProduceScript()==null)))return null;
+                if(!idle||!Selection.Available(m)||(!select&&(!m.IsCurrentProduce(Scene)||m.GetProduceScript()==null)))return null;
                 return clip;
             }catch(Exception e){Warn("intro readiness: "+e.Message);return null;}
         }
@@ -766,18 +840,19 @@ namespace CertainSinclair
         internal static TimelineAsset Open(CharacterAppearance actor,BattleSkillViewer viewer)
         {
             Run r=null;
+            Selection selection=null;
             try{
                 var clip=ReadyIntro(actor,viewer,out var m,out var select);
                 if(clip==null)return null;
                 var native=BeforeSelection();
-                if(select)m.SetProduceObj(Scene,false,false);
-                if(!m.IsCurrentProduce(Scene))return null;
+                selection=new Selection(m);
+                if(!selection.Enter(select))return null;
                 var src=m.GetProduceScript();
                 if(src==null||!src.HasTimelineIndex(0)||!src.HasTimelineIndex(1))return null;
                 var d=src.GetDirector();
                 if(d==null||d.playableAsset==null||!d.playableAsset.name.StartsWith("ProduceObject_a1c9p3_r1",StringComparison.Ordinal))
                     throw new InvalidOperationException("unexpected scene director");
-                r=new Run {play=native,carrier=clip,actor=actor,viewer=viewer,mgr=m,src=src,dir=d,last=Time.unscaledTimeAsDouble};
+                r=new Run {selection=selection,play=native,carrier=clip,actor=actor,viewer=viewer,mgr=m,src=src,dir=d,last=Time.unscaledTimeAsDouble};
                 current=r;
                 r.Stage();
                 r.play.Play(r,0);
@@ -788,6 +863,8 @@ namespace CertainSinclair
                 if(r!=null&&current==r)Finish("start rejected");
                 Warn("falling back to S4/S5: "+e.GetType().Name+" "+e.Message);
                 return null;
+            }finally{
+                if(selection!=null&&r==null)Attempt("S7 selection rollback",selection.Release);
             }
         }
         static NativePlayback BeforeSelection()
@@ -883,6 +960,7 @@ namespace CertainSinclair
             }
             catch(Exception e){Warn("cleanup: "+e.Message);}
             finally{
+                Attempt("return produce selection",r.selection.Release);
                 if(r.star==null){
                     try{Shows.ReturnIntro(r.actor);}catch(Exception ex){Warn("intro slot "+ex.Message);}
                 }
@@ -1881,12 +1959,15 @@ namespace CertainSinclair
                 }catch(Exception ex){Warn("view query "+ex.Message);}
                 Attempt("pivot snapshot",()=>CapturePivot(r));
                 if(index==0)Attempt("slash snapshot",()=>r.guard.Capture(r.src.transform));
-                if(current!=r||r.dir==r.actor._playableDirector)throw new InvalidOperationException("invalid story owner");
+                if(current!=r||r.dir==r.actor._playableDirector||!r.selection.SameSession()||
+                   r.mgr.GetIsProducing()||r.mgr.GetProduceScript()!=r.src||!r.mgr.IsCurrentProduce(Scene))
+                    throw new InvalidOperationException("invalid story owner");
                 r.storyAsset=r.dir.playableAsset;
                 r.owns=true;
                 try{
                     r.mgr.SetProduce();
-                    if(current!=r)throw new InvalidOperationException("producer interrupted");
+                    if(current!=r||!r.selection.SameSession()||r.mgr.GetProduceScript()!=r.src||!r.mgr.IsCurrentProduce(Scene))
+                        throw new InvalidOperationException("producer interrupted");
                     r.src.PlayProduceOverride(index,false,null);
                 }finally{Attempt("active camera",CaptureApplied);}
                 if(current!=r)throw new InvalidOperationException("playback interrupted");
@@ -1979,7 +2060,7 @@ namespace CertainSinclair
             internal bool Own(Run r,bool stopped=false)
             {
                 var m=r.mgr;
-                if(!r.owns||m==null||r.src==null||m.GetProduceScript()!=r.src||!m.IsCurrentProduce(Scene))return false;
+                if(!r.owns||!r.selection.SameSession()||r.src==null||m.GetProduceScript()!=r.src||!m.IsCurrentProduce(Scene))return false;
                 if(accepted){
                     int index=m.GetCurrentTimelineIndex();
                     if(index!=segment&&!(stopped&&index<0))return false;
@@ -2012,7 +2093,7 @@ namespace CertainSinclair
             void RecoverView(Run r)
             {
                 var m=r.mgr;
-                if(!r.owns||battle==null||current!=null)return;
+                if(!r.owns||battle==null||current!=null||!r.selection.SameSession())return;
                 var owner=m==null?null:m.GetProduceScript();
                 if(owner!=null&&owner==r.src&&m.GetIsProducing()&&!Own(r))return;
                 // This exact pivot contains BlackWhite_Screen_Filter/White.
@@ -2070,6 +2151,7 @@ namespace CertainSinclair
         }
         sealed class Run
         {
+            internal Selection selection;
             internal NativePlayback play;
             internal readonly NativeSlashGuard guard=new NativeSlashGuard();
             internal readonly Cruise tail=new Cruise();
@@ -2738,7 +2820,7 @@ namespace CertainSinclair
     }
 
 #if !OFFLINE_TEST
-    [BepInPlugin(ID, "Certain Sinclair - S7 Showcase", "2.28")]
+    [BepInPlugin(ID, "Certain Sinclair - S7 Showcase", "2.28.1")]
     [BepInProcess("LimbusCompany.exe")]
     public sealed class CoinShowcase : BasePlugin
     {
@@ -2758,7 +2840,7 @@ namespace CertainSinclair
                     || (int)MOTION_DETAIL.S7 != 13) throw new NotSupportedException("Unexpected runtime or appearance API");
                 pulse=AddComponent<StagePulse>();
                 lifecycle.PatchAll(typeof(CoinShowcase).Assembly);
-                Log.LogInfo("v2.28 ready | 943-B F1870-1880, 7x tail, 6-frame next action reveal | 1101805 planned 943-A then S4/S5 | 1101806 segment 1, three coins.");
+                Log.LogInfo("v2.28.1 ready | stage cutscene guard | 943-B F1870-1880, 7x tail, 6-frame next action reveal | 1101805 planned 943-A then S4/S5 | 1101806 segment 1, three coins.");
             }
             catch (Exception ex)
             {

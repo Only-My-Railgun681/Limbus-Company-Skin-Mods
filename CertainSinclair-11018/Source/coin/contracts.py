@@ -3,11 +3,11 @@ from pathlib import Path
 from common import require
 HERE = Path(__file__).resolve().parent
 
-def static_contract(ids):
+def static_contract(ids, baseline=None):
     source = (HERE / "CoinShowcase.cs").read_text(encoding="utf8")
     if "T01" in ids:
-        require('Showcase", "2.28")]' in source, "Wrong release identity")
-        prior = (HERE.parents[1] / "v21919/CoinShowcase.cs").read_text(encoding="utf8")
+        require('Showcase", "2.28.1")]' in source, "Wrong release identity")
+        prior = (baseline or HERE.parents[1] / "v21919/CoinShowcase.cs").read_text(encoding="utf8")
         require(re.findall(r"\[HarmonyPatch\(.*?\)\]", source, re.S) ==
                 re.findall(r"\[HarmonyPatch\(.*?\)\]", prior, re.S), "Harmony declarations changed")
         require(source.count(".PlayProduceOverride(") == 1 and source.count(".SetProduce()") == 1, "Playback ownership")

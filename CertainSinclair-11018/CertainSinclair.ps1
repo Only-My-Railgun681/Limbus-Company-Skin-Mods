@@ -8,7 +8,7 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
 $utf8=[Text.UTF8Encoding]::new($false)
-$manifestHash='0D5CCA31748CF30381EB0FF24808AD06A45ACE184DC17C9488E70EAF2EA12928'
+$manifestHash='A3B311AFC254E94908864B8BC25AE2A9CF07DF7608A200C6603B02C5A3EB085D'
 $runtimeHash='eef843cd292fa98e38bcc1b405831264513c35e1dfd66ecec66a9bb254201477'
 
 function ClosedGame {
@@ -304,7 +304,7 @@ function InstallPackage {
         StageCopy (JoinSafe $data $item.file) (JoinSafe $target $item.file) $item.hash
     }
     $record=JoinSafe $stage 'installed.json'
-    $content=[ordered]@{token=$token;manifest=$manifestHash;version='2.28';cache=$cache}
+    $content=[ordered]@{token=$token;manifest=$manifestHash;version='2.28.1';cache=$cache}
     [IO.File]::WriteAllText($record,($content|ConvertTo-Json -Compress),$utf8)
     [void]$temps.Add($record)
     CheckState
@@ -368,14 +368,14 @@ try{
     $data=JoinSafe $PSScriptRoot 'data'
     if(![IO.File]::Exists((JoinSafe $PSScriptRoot 'changes.json'))){throw '缺少 changes.json：您下载的可能是 GitHub 源码仓库，请前往 Releases 下载完整整合包。'}
     $manifest=ReadPinned (JoinSafe $PSScriptRoot 'changes.json') $manifestHash
-    if($manifest.version -ne '2.28' -or @($manifest.assets).Count -ne 2 -or @($manifest.plugins).Count -ne 60){
-        throw 'v2.28 文件清单不完整。'
+    if($manifest.version -ne '2.28.1' -or @($manifest.assets).Count -ne 2 -or @($manifest.plugins).Count -ne 60){
+        throw 'v2.28.1 文件清单不完整。'
     }
     $artFiles=@($manifest.plugins | Where-Object { $_.file -match '^Art\\[^\\]+\.png$' })
     $waves=@($manifest.plugins | Where-Object { $_.file -match '^Voice\\wav\\[^\\]+\.wav$' })
     if($manifest.assets[0].file -cne '11018_228.data' -or $manifest.assets[1].file -cne 'Shin216.data' -or
        $artFiles.Count -ne 11 -or $waves.Count -ne 40){
-        throw 'v2.28 缓存或媒体清单不完整。'
+        throw 'v2.28.1 缓存或媒体清单不完整。'
     }
     $runtime=ReadPinned (JoinSafe $PSScriptRoot 'runtime.json') $runtimeHash
     $plugins=JoinSafe $root 'BepInEx\plugins'
@@ -386,7 +386,7 @@ try{
     if($installed){
         $markerHash=(Get-FileHash -LiteralPath $marker -Algorithm SHA256).Hash
         $state=ReadPinned $marker $markerHash
-        if($state.version -ne '2.28' -or $state.manifest -ne $manifestHash -or $state.cache -ne $cache -or
+        if($state.version -ne '2.28.1' -or $state.manifest -ne $manifestHash -or $state.cache -ne $cache -or
            $state.token -cnotmatch '^[a-f0-9]{32}$'){throw '安装记录或缓存路径不匹配，停止操作。'}
         $token=$state.token
     }else{$token=[Guid]::NewGuid().ToString('N')}
@@ -403,7 +403,7 @@ try{
     }
     CheckState
     if($Action -eq 'check' -or ($installing -and $installed)){
-        if($installed){Write-Host 'v2.28 已安装，文件与备份检查通过。'}
+        if($installed){Write-Host 'v2.28.1 已安装，文件与备份检查通过。'}
         else{Write-Host '兼容性检查通过，尚未安装。'}
         exit 0
     }

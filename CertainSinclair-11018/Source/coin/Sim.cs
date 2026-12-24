@@ -298,9 +298,20 @@ public class ProduceBase{public Action afterPlay;public bool IsWaitingForStoryMa
 public class BattleProduceManager:Obj{public Camera cam;public Camera GetProduceCamera()=>cam;
  public static BattleProduceManager live=new BattleProduceManager();public bool isActiveAndEnabled=true,busy=false;
  public ProduceBase src=new ProduceBase();public bool GetIsProducing()=>busy;
- public bool preloading,selected;
- public bool PreloadProduceObj(string id)=>!preloading&&id=="a1c9p3_r1";
- public void SetProduceObj(string a,bool b,bool c){selected=a=="a1c9p3_r1";}
+ public bool preloading,isSetProduce,isMainCam,IsPresentationActive;
+ public bool isProducing=>busy;
+ public ulong PlaybackVersion=3,PresentationVersion=7;
+ public string _curObjPath;
+ public string CurrentProduceId=>_curObjPath;
+ public ProduceBase _curProduceBase,_storyProduceBase;
+ public readonly ProduceBase boss=new ProduceBase();
+ public int writes,preloads;
+ public Action onSelect,onPreload;
+ public bool selected{get=>IsCurrentProduce("a1c9p3_r1");set{
+   _curObjPath=value?"a1c9p3_r1":null;_curProduceBase=value?src:null;isSetProduce=value;}}
+ public void Boss(){_curObjPath="boss";_curProduceBase=boss;isSetProduce=true;}
+ public bool PreloadProduceObj(string id){preloads++;onPreload?.Invoke();return !preloading&&id=="a1c9p3_r1";}
+ public void SetProduceObj(string a,bool b,bool c){writes++;selected=a=="a1c9p3_r1";isMainCam=false;onSelect?.Invoke();}
  public int segment,ends;
  public bool badStart,refuse,failClose,ignoreClose;public int fallback;
  public void PlayProduce(int n,bool autoEnd,object cb,bool main){
@@ -308,7 +319,7 @@ public class BattleProduceManager:Obj{public Camera cam;public Camera GetProduce
    segment=n;busy=true;src.PlayProduceOverride(n,autoEnd,cb);
    if(badStart)src.director.time=5;
  }
- public int GetCurrentTimelineIndex()=>segment;public bool IsCurrentProduce(string s)=>selected&&s=="a1c9p3_r1";public ProduceBase GetProduceScript()=>src;
+ public int GetCurrentTimelineIndex()=>segment;public bool IsCurrentProduce(string s)=>_curObjPath==s;public ProduceBase GetProduceScript()=>_curProduceBase;
  public void SetProduce(){busy=true;}public void EndProduce(bool b,bool c){ends++;if(ignoreClose)return;busy=false;src.director.held=false;if(failClose)throw new NullReferenceException();}public void EndProduceAledyActive(bool c){fallback++;busy=false;}
 }
 
@@ -1659,8 +1670,100 @@ public static class Cases
             }
         }
     }
+    static void Cast943(Stage s,bool star){
+        if(star)s.Star();else Shows.OnMotion(s.a,MOTION_DETAIL.S7);
+    }
+    static void BossTransitions(Stage s){
+        var m=s.m;
+        for(int n=0;n<2;n++){
+            Check(m.isSetProduce&&m.CurrentProduceId=="boss"&&m.GetProduceScript()==m.boss&&!m.busy,
+                  "lost boss segment "+n);
+            m.SetProduce();
+            m.GetProduceScript().PlayProduceOverride(n,false,null);
+            Check(m.busy&&m.segment==n&&m.GetProduceScript()==m.boss,"wrong phase "+n);
+            m.EndProduce(false,false);
+        }
+    }
+    static void T35(){
+        foreach(bool star in new[]{false,true})
+        foreach(int timing in new[]{0,1,2}){
+            var s=new Stage();var m=s.m;
+            if(timing==0)m.Boss();
+            if(timing==1)m.onPreload=m.Boss;
+            First.Warm(s.a);
+            if(!star)Shows.OnRing(new CharacterAppearanceMangController{Appearance=s.a});
+            if(timing==2)m.Boss();
+            Cast943(s,star);
+            Check(m.writes==0&&m.ends==0&&!First.IsSpent&&s.a.Current!=s.intro,"borrowed idle boss");
+            if(!star)Check(Shows.PlannedBranch(s.a.actor)==s.a.Current.name,"fallback preview mismatch");
+            if(timing==0)Check(m.preloads==0,"preload when reserved");
+            BossTransitions(s);s.Stop();
+        }
+    }
+    static void T36(){
+        foreach(bool star in new[]{false,true})
+        foreach(int mode in new[]{0,1,2,3,4,5,6,7,8}){
+            var s=new Stage();var m=s.m;
+            string empty=mode%2==0?null:"";m._curObjPath=empty;m.isMainCam=true;
+            if(mode==3)m.src.director.playableAsset=new TimelineAsset("wrong");
+            if(mode==4)m.onSelect=()=>throw new Exception("failure after selection");
+            if(mode==5)m.refuse=true;
+            if(mode==8)m.onSelect=()=>{m._curProduceBase=null;throw new Exception("partial selection");};
+            Cast943(s,star);
+            Check(m.writes==1,"scene not selected");
+            if(mode<3||mode==6||mode==7){
+                Check(m.busy&&m.selected,"ordinary story disabled");
+                if(mode==0)Shows.End(s.a);
+                if(mode==1){s.Viewer.IsCancel=true;First.Watch();}
+                if(mode==2)First.Reset();
+                if(mode==6){m.busy=false;First.Watch();}
+                if(mode==7){s.Viewer.IsEnd=true;First.Watch();}
+            }
+            Check(!m.busy&&!m.isSetProduce&&m.GetProduceScript()==null&&m._curObjPath==empty&&m.isMainCam,
+                  "selection leaked "+star+" mode "+mode);
+            m.Boss();BossTransitions(s);s.Stop();
+        }
+    }
+    static void T37(){
+        foreach(bool star in new[]{false,true})
+        foreach(int mode in new[]{0,1,2,3}){
+            var s=new Stage();var m=s.m;
+            Cast943(s,star);Check(m.busy,"takeover setup");
+            if(mode==0){m.Boss();m.busy=false;}
+            if(mode==1)m.src.director.afterStop=()=>{m.Boss();m.busy=false;};
+            if(mode==2){m.PlaybackVersion++;m.busy=false;}
+            if(mode==3)m.PresentationVersion++;
+            Shows.End(s.a);
+            Check(m.ends==0&&m.fallback==0&&m.isSetProduce,"ended new owner");
+            if(mode<2)BossTransitions(s);
+            else Check(m.selected&&m.busy==(mode==3)&&m.src.director.stops==0&&s.cam!=null&&
+                       m.src._camManager.returns==0,"same ID takeover");
+            s.Stop();
+        }
+    }
+    static void T38(){
+        foreach(bool star in new[]{false,true}){
+            var s=new Stage();s.m.selected=true;
+            Cast943(s,star);Check(s.m.busy,"preselected 943 unavailable");
+            Shows.End(s.a);
+            Check(s.m.selected&&s.m.isSetProduce&&s.m.writes==0&&s.m.GetProduceScript()==s.m.src,"preselection lost");
+            s.Stop();
+            foreach(int mode in new[]{0,1,2,3,4}){
+                s=new Stage();var m=s.m;
+                if(mode==0)m._curObjPath="pending";
+                if(mode==1)m._curProduceBase=m.boss;
+                if(mode==2)m.IsPresentationActive=true;
+                if(mode==3)m._storyProduceBase=m.boss;
+                if(mode==4)m.onPreload=m.Boss;
+                Cast943(s,star);
+                Check(m.writes==0&&!m.busy&&!First.IsSpent,"partial or active selection");
+                if(mode==4)BossTransitions(s);
+                s.Stop();
+            }
+        }
+    }
     public static int Main(string[] args){
-        Action[] tests={T01,T02,T03,T04,T05,T06,T07,T08,T09,T10,T11,T12,T13,T14,T15,T16,T17,T18,T19,T20,T21,T22,T23,T24,T25,T26,T27,T28,T29,T30,T31,T32,T33,T34};
+        Action[] tests={T01,T02,T03,T04,T05,T06,T07,T08,T09,T10,T11,T12,T13,T14,T15,T16,T17,T18,T19,T20,T21,T22,T23,T24,T25,T26,T27,T28,T29,T30,T31,T32,T33,T34,T35,T36,T37,T38};
         for(int i=0;i<tests.Length;i++){
             string id="T"+(i+1).ToString("00");
             if(args.Length>0&&Array.IndexOf(args,id)<0)continue;
